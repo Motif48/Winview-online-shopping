@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Winview Online Shopping</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F5F3;--ink:#12261F;--green:#14804A;--gold:#FFB020;--line:#DDE5E0;--mut:#5E7068;--card:#fff;--red:#C2410C}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Bricolage Grotesque',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.5px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.logo i{width:26px;height:26px;border-radius:8px;background:var(--gold);display:grid;place-items:center;color:var(--ink);font-style:normal;font-size:15px}
+nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:600;background:var(--green);color:#fff}
+.btn.gold{background:var(--gold);color:var(--ink)}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+.btn.red{background:var(--red)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.hero{background:var(--ink);color:#fff;padding:26px 14px 30px}
+.hero h1{font-size:clamp(26px,6vw,44px);font-weight:800;letter-spacing:-1px;max-width:15em;line-height:1.08}
+.hero p{color:#B9CCC3;margin:8px 0 16px;max-width:34em}
+.search{display:flex;gap:8px;max-width:560px}
+.search input{flex:1;border:0;border-radius:12px;padding:13px 14px;background:#fff;color:var(--ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 14px;scrollbar-width:none}
+.chip{white-space:nowrap;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font-weight:600;font-size:14px}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+main{padding:0 14px 90px;max-width:1100px;margin:auto}
+h2{font-size:22px;margin:16px 0 10px;letter-spacing:-.4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;background:var(--line)}
+.card div{padding:9px 10px 11px}
+.card b{display:block;font-size:17px;color:var(--green)}
+.card span{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card small{color:var(--mut)}
+.empty{background:#fff;border:1.5px dashed var(--line);border-radius:14px;padding:30px 16px;text-align:center;color:var(--mut)}
+.empty .btn{margin-top:12px}
+.row{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;display:flex;gap:12px;flex-wrap:wrap}
+.row img{width:84px;height:84px;object-fit:cover;border-radius:10px;background:var(--line)}
+.row .info{flex:1;min-width:180px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--line)}
+.tag.pending{background:#FFE9B8}.tag.approved,.tag.connected{background:#CDEFD9}.tag.sold{background:#D9DEE8}.tag.new{background:#FFE9B8}
+.modal{position:fixed;inset:0;background:rgba(10,20,16,.6);z-index:40;display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px}
+@media(min-width:600px){.modal{align-items:center}.sheet{border-radius:20px}}
+.sheet h3{font-size:21px;margin-bottom:10px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+.sheet input,.sheet select,.sheet textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:#fff}
+.sheet img.big{width:100%;border-radius:12px;max-height:320px;object-fit:cover;margin-bottom:10px}
+.err{color:var(--red);font-size:14px;margin-top:8px;min-height:18px}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.price{font-size:26px;font-weight:800;color:var(--green)}
+.fab{position:fixed;right:16px;bottom:18px;z-index:15;box-shadow:0 6px 18px rgba(0,0,0,.25);padding:14px 20px;border-radius:99px}
+#toast{position:fixed;left:50%;bottom:80px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;z-index:60;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.bd{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border-radius:99px;font-size:11px;font-weight:800;min-width:18px;padding:0 5px;text-align:center}
+.cartbtn{position:relative;margin-left:4px}
+.trust{display:flex;gap:18px;overflow-x:auto;padding:9px 14px;background:#0B1B16;color:#B9CCC3;font-size:13px;scrollbar-width:none}.trust span{white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(8,1fr)}}
+.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center;font-size:12px;font-weight:600}
+.tile i{display:block;font-size:26px;font-style:normal;margin-bottom:2px}
+.sec{background:#fff;border:1px solid var(--line);border-radius:16px;padding:2px 12px 14px;margin-bottom:14px}
+.sec.hot{background:linear-gradient(#FFE6A8,#fff 70px)}
+.hs{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.hs .card{min-width:156px;max-width:156px}
+.card{position:relative}
+.disc{position:absolute;top:8px;left:8px;background:var(--red);color:#fff;font-size:12px;font-weight:800;border-radius:8px;padding:2px 7px;font-style:normal}
+.heart{position:absolute;top:6px;right:6px;border:0;background:#fff;border-radius:50%;width:32px;height:32px;font-size:15px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.old{color:var(--mut);font-size:12px;font-weight:400}
+.add{margin-top:6px;width:100%}
+.qty{display:flex;align-items:center;gap:10px;margin-top:6px}.qty button{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line);background:#fff;font-weight:800}
+.sortbar{display:flex;justify-content:space-between;align-items:center;gap:8px}.sortbar select{border:1.5px solid var(--line);border-radius:10px;padding:6px;background:#fff}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" onclick="A.go('shop')"><i>W</i>Winview</div>
+  <nav id="nav"></nav><button class="btn gold sm cartbtn" aria-label="Cart" onclick="A.cart()">🛒 Cart<b class="bd" id="cn">0</b></button>
+</header>
+<div id="hero" class="hero">
+  <h1>Shop local. Sell fast. Pay on delivery.</h1>
+  <p>Every item is approved by Winview and every seller proves ownership.</p>
+  <div class="search"><input id="q" placeholder="Search phones, shoes, furniture..." oninput="A.search(this.value)"><button class="btn gold" onclick="A.sell()">Sell</button></div>
+</div>
+<div class="trust" id="trust"><span>✔ Admin-approved listings</span><span>🚚 Pay on delivery</span><span>🤝 Winview connects you to sellers</span><span>📍 Local sellers</span></div><div id="chips" class="chips"></div>
+<main id="main"></main>
+<button class="btn gold fab" onclick="A.sell()">+ Sell an item</button>
+<div id="modal" class="modal" onclick="if(event.target===this)A.close()"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+
+<script>
+window.A={go(){},close(){},auth(){},sell(){},cart(){},search(){},cat(){}};
+setTimeout(function(){if(!window.__ok)document.getElementById("main").innerHTML='<div class="empty"><p><b>The shop could not start.</b></p><p>Firebase did not load. Open this page from a web address or Acode\'s browser with internet on, not from the Claude preview.</p></div>'},4000);
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,getDoc,getDocs,addDoc,updateDoc,deleteDoc,query,where,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+  apiKey:"AIzaSyCiebp-ISQto8Ftt25squfh78nXxP7fehM",
+  authDomain:"online-shopping-4e424.firebaseapp.com",
+  projectId:"online-shopping-4e424",
+  storageBucket:"online-shopping-4e424.firebasestorage.app",
+  messagingSenderId:"433993002457",
+  appId:"1:433993002457:web:c5d22b3e2c4351e17f3dc8",
+  measurementId:"G-W6Z9KCL432"
+};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const ADMIN="andayitimothy48@gmail.com";
+const CATS=["All","Phones & Electronics","Fashion","Home & Kitchen","Beauty","Groceries","Vehicles","Farm & Food","Other"];
+const ls=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]")}catch{return[]}};
+const S={user:null,prof:null,view:"shop",cat:"All",q:"",items:[],mine:[],reqs:[],pend:[],proofs:{},allReqs:[],sort:"new",cart:ls("wv_cart"),wish:ls("wv_wish")};
+const cartBadge=()=>{document.querySelector("#cn").textContent=S.cart.reduce((a,c)=>a+c.qty,0)};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isAdmin=()=>S.user&&S.user.email===ADMIN;
+const money=n=>"KSh "+Number(n).toLocaleString();
+const ts=d=>d.createdAt?.seconds||0;
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2800)};
+const wa=(p,t)=>{p=String(p||"").replace(/\D/g,"");if(p.startsWith("0"))p="254"+p.slice(1);return `https://wa.me/${p}?text=${encodeURIComponent(t)}`};
+const fetchAll=async q=>(await getDocs(q)).docs.map(d=>({id:d.id,...d.data()}));
+const shrink=(file,max=640)=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height));const c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.7))};i.onerror=no;i.src=r.result};r.onerror=no;r.readAsDataURL(file)});
+const authErr=e=>({"auth/invalid-credential":"Email or password is wrong.","auth/email-already-in-use":"This email already has an account. Log in instead.","auth/weak-password":"Use a password with at least 6 characters.","auth/invalid-email":"Enter a valid email address.","auth/network-request-failed":"No internet connection. Try again."}[e.code]||"Something went wrong: "+(e.code||e.message));
+
+function nav(){
+  const n=$("#nav");cartBadge();
+  const sv=`<button class="btn ghost sm" aria-label="Saved items" onclick="A.go('saved')">♥ ${S.wish.length}</button>`;if(!S.user){n.innerHTML=sv+`<button class="btn ghost sm" onclick="A.auth('login')">Log in</button><button class="btn gold sm" onclick="A.auth('signup')">Create account</button>`;return}
+  n.innerHTML=sv+`<button class="btn ghost sm" onclick="A.go('mine')">My account</button>${isAdmin()?`<button class="btn gold sm" onclick="A.go('admin')">Admin</button>`:""}<button class="btn ghost sm" onclick="A.out()">Log out</button>`;
+}
+function chips(){
+  $("#chips").innerHTML=S.view==="shop"?CATS.map(c=>`<button class="chip ${c===S.cat?"on":""}" onclick="A.cat('${c.replace("'","")}')">${esc(c)}</button>`).join(""):"";
+  $("#hero").style.display=S.view==="shop"?"block":"none";$("#trust").style.display=S.view==="shop"?"flex":"none";
+}
+function card(p){const d=p.old>p.price?Math.round(100-p.price/p.old*100):0;return `<div class="card" onclick="A.open('${p.id}')"><img loading="lazy" src="${p.img}" alt="${esc(p.title)}">${d?`<em class="disc">-${d}%</em>`:""}<button class="heart" aria-label="Save item" onclick="event.stopPropagation();A.fav('${p.id}')">${S.wish.includes(p.id)?"❤️":"🤍"}</button><div><b>${money(p.price)}${d?` <s class="old">${money(p.old)}</s>`:""}</b><span>${esc(p.title)}</span><small>${esc(p.location)}</small><button class="btn sm add" onclick="event.stopPropagation();A.add('${p.id}')">Add to cart</button></div></div>`}
+
+const ICON={"Phones & Electronics":"📱",Fashion:"👗","Home & Kitchen":"🍳",Beauty:"💄",Groceries:"🛒",Vehicles:"🚗","Farm & Food":"🌽",Other:"🎁"};
+const sec=(t,l,c="")=>l.length?`<div class="sec ${c}"><h2>${t}</h2><div class="hs">${l.map(card).join("")}</div></div>`:"";
+function drawShop(){
+  const q=S.q.toLowerCase(),home=S.cat==="All"&&!q;
+  const f=S.items.filter(p=>(S.cat==="All"||p.category===S.cat)&&(!q||(p.title+" "+p.desc+" "+p.location).toLowerCase().includes(q)));
+  const so={new:(a,b)=>ts(b)-ts(a),low:(a,b)=>a.price-b.price,high:(a,b)=>b.price-a.price};
+  const list=[...f].sort(so[S.sort]),fresh=[...f].sort(so.new);
+  if(!list.length){$("#main").innerHTML=`<div class="empty"><p><b>No items found.</b></p><p>Try another category or be the first to list something here.</p><button class="btn" onclick="A.sell()">Sell an item</button></div>`;return}
+  let h="";
+  if(home)h+=`<div class="tiles">${CATS.slice(1).map(c=>`<button class="tile" onclick="A.cat('${c}')"><i>${ICON[c]}</i>${esc(c.split(" ")[0])}</button>`).join("")}</div>`+sec("🔥 Flash deals",f.filter(p=>p.old>p.price),"hot")+sec("New arrivals",fresh.slice(0,10))+sec("Under KSh 1,000",f.filter(p=>p.price<=1000));
+  h+=`<div class="sortbar"><h2>${home?"All products":esc(S.cat==="All"?"Results":S.cat)}</h2><select aria-label="Sort" onchange="A.sort(this.value)">${[["new","Newest"],["low","Price: low to high"],["high","Price: high to low"]].map(([v,t])=>`<option value="${v}" ${S.sort===v?"selected":""}>${t}</option>`).join("")}</select></div><div class="grid">${list.map(card).join("")}</div>`;
+  $("#main").innerHTML=h;
+}
+async function drawSaved(){
+  if(!S.items.length){try{S.items=await fetchAll(query(collection(db,"products"),where("status","==","approved")))}catch{}}
+  const l=S.items.filter(p=>S.wish.includes(p.id));
+  $("#main").innerHTML=`<h2>♥ Saved items</h2>`+(l.length?`<div class="grid">${l.map(card).join("")}</div>`:`<div class="empty">Tap the heart on any item to save it here.<br><button class="btn" onclick="A.go('shop')">Browse items</button></div>`);
+}
+async function loadShop(){
+  $("#main").innerHTML=`<p class="note" style="margin-top:16px">Loading listings...</p>`;
+  try{S.items=(await fetchAll(query(collection(db,"products"),where("status","==","approved")))).sort((a,b)=>ts(b)-ts(a));drawShop()}
+  catch(e){$("#main").innerHTML=`<div class="empty">Could not load listings. Check your connection and Firestore rules.<br><small>${esc(e.code||e.message)}</small></div>`}
+}
+function myRow(p){return `<div class="row"><img src="${p.img}" alt=""><div class="info"><b>${esc(p.title)}</b> <span class="tag ${p.status}">${p.status==="pending"?"Waiting for approval":p.status}</span><br>${money(p.price)} · ${esc(p.location)}<div class="acts">${p.status==="approved"?`<button class="btn sm" onclick="A.sold('${p.id}')">Mark as sold</button>`:""}<button class="btn red sm" onclick="A.del('${p.id}')">Delete</button></div></div></div>`}
+async function loadMine(){
+  $("#main").innerHTML=`<p class="note" style="margin-top:16px">Loading your account...</p>`;
+  try{
+    S.mine=(await fetchAll(query(collection(db,"products"),where("sellerId","==",S.user.uid)))).sort((a,b)=>ts(b)-ts(a));
+    S.reqs=(await fetchAll(query(collection(db,"requests"),where("buyerId","==",S.user.uid)))).sort((a,b)=>ts(b)-ts(a));
+  }catch(e){}
+  const name=S.prof?.name||S.user.displayName||"there";
+  $("#main").innerHTML=`<h2>Hello, ${esc(name)}</h2><p class="note">${esc(S.user.email)}</p>
+  <h2>My listings</h2>${S.mine.length?S.mine.map(myRow).join(""):`<div class="empty">You have not listed anything yet.<br><button class="btn" onclick="A.sell()">Sell an item</button></div>`}
+  <h2>Items I asked to buy</h2>${S.reqs.length?S.reqs.map(r=>`<div class="row"><div class="info"><b>${esc(r.title)}</b> <span class="tag ${r.status}">${r.status==="new"?"Winview is connecting you":"Connected"}</span><br>${money(r.price)}<p class="note">Winview will contact you on WhatsApp or phone: ${esc(r.buyerPhone)}</p></div></div>`).join(""):`<div class="empty">No purchase requests yet.</div>`}`;
+}
+async function loadAdmin(){
+  if(!isAdmin())return A.go("shop");
+  $("#main").innerHTML=`<p class="note" style="margin-top:16px">Loading admin...</p>`;
+  try{
+    S.pend=await fetchAll(query(collection(db,"products"),where("status","==","pending")));
+    S.allReqs=(await fetchAll(collection(db,"requests"))).sort((a,b)=>ts(b)-ts(a));
+    S.proofs={};(await fetchAll(collection(db,"proofs"))).forEach(p=>S.proofs[p.id]=p);
+  }catch(e){$("#main").innerHTML=`<div class="empty">${esc(e.code||e.message)}</div>`;return}
+  $("#main").innerHTML=`<h2>Listings to approve (${S.pend.length})</h2>
+  ${S.pend.length?S.pend.map(p=>{const pr=S.proofs[p.id]||{};return `<div class="row"><img src="${p.img}" alt=""><div class="info"><b>${esc(p.title)}</b><br>${money(p.price)} · ${esc(p.category)} · ${esc(p.location)}<p class="note">Seller: ${esc(p.sellerName)} · ${esc(pr.phone)}</p><p style="font-size:14px">${esc(p.desc)}</p>${pr.proof?`<p class="note">Proof of ownership:</p><img style="width:100%;max-width:260px;height:auto;border-radius:10px" src="${pr.proof}" alt="Proof of ownership">`:""}<div class="acts"><button class="btn sm" onclick="A.approve('${p.id}')">Approve</button><button class="btn red sm" onclick="A.reject('${p.id}')">Reject</button></div></div></div>`}).join(""):`<div class="empty">Nothing waiting. Good work.</div>`}
+  <h2>Buyer requests (${S.allReqs.length})</h2>
+  ${S.allReqs.length?S.allReqs.map(r=>{const sp=S.proofs[r.productId]?.phone;return `<div class="row"><div class="info"><b>${esc(r.title)}</b> · ${money(r.price)} <span class="tag ${r.status}">${r.status}</span><p class="note">Buyer: ${esc(r.buyerName)} · ${esc(r.buyerPhone)}<br>Seller: ${esc(r.sellerName)} · ${esc(sp||"unknown")}</p><div class="acts"><a class="btn sm" target="_blank" rel="noopener" style="text-decoration:none" href="${wa(r.buyerPhone,`Hello ${r.buyerName}, this is Winview. About your request for "${r.title}" (${money(r.price)}).`)}">WhatsApp buyer</a>${sp?`<a class="btn gold sm" target="_blank" rel="noopener" style="text-decoration:none" href="${wa(sp,`Hello ${r.sellerName}, this is Winview. A buyer wants "${r.title}" (${money(r.price)}).`)}">WhatsApp seller</a>`:""}${r.status==="new"?`<button class="btn ghost sm" style="color:var(--ink)" onclick="A.done('${r.id}')">Mark connected</button>`:""}</div></div></div>`}).join(""):`<div class="empty">No buyer requests yet.</div>`}`;
+}
+
+function modal(html){$("#sheet").innerHTML=html;$("#modal").classList.add("on")}
+const A=window.A={
+  go(v){S.view=v;chips();window.scrollTo(0,0);({shop:loadShop,mine:loadMine,admin:loadAdmin,saved:drawSaved})[v]()},
+  close(){$("#modal").classList.remove("on")},
+  cat(c){S.cat=c;chips();drawShop()},
+  search(v){S.q=v;drawShop()},
+  auth(mode){
+    const su=mode==="signup";
+    modal(`<h3>${su?"Create your Winview account":"Log in to Winview"}</h3>
+    ${su?`<label>Full name</label><input id="an" autocomplete="name"><label>Phone number (WhatsApp)</label><input id="ap" type="tel" placeholder="07XX XXX XXX" autocomplete="tel">`:""}
+    <label>Email</label><input id="ae" type="email" autocomplete="email"><label>Password</label><input id="aw" type="password" autocomplete="${su?"new-password":"current-password"}">
+    <div class="err" id="er"></div>
+    <button class="btn" style="width:100%;margin-top:8px" id="ab" onclick="A.submitAuth('${mode}')">${su?"Create account":"Log in"}</button>
+    <p class="note" style="text-align:center">${su?`Have an account? <a href="#" onclick="A.auth('login');return false">Log in</a>`:`New here? <a href="#" onclick="A.auth('signup');return false">Create account</a> · <a href="#" onclick="A.reset();return false">Forgot password</a>`}</p>`);
+  },
+  async submitAuth(mode){
+    const e=$("#ae").value.trim(),w=$("#aw").value,er=$("#er"),b=$("#ab");er.textContent="";
+    try{
+      if(mode==="signup"){
+        const n=$("#an").value.trim(),p=$("#ap").value.trim();
+        if(!n||!p){er.textContent="Enter your name and phone number.";return}
+        b.disabled=true;
+        const c=await createUserWithEmailAndPassword(auth,e,w);
+        await updateProfile(c.user,{displayName:n});
+        S.prof={name:n,phone:p,email:e};
+        await setDoc(doc(db,"users",c.user.uid),{...S.prof,createdAt:serverTimestamp()});
+        toast("Account created. Welcome to Winview!");
+      }else{b.disabled=true;await signInWithEmailAndPassword(auth,e,w);toast("Logged in.")}
+      A.close();
+    }catch(x){er.textContent=authErr(x);b.disabled=false}
+  },
+  async reset(){const e=$("#ae").value.trim();if(!e){$("#er").textContent="Type your email above first.";return}
+    try{await sendPasswordResetEmail(auth,e);$("#er").style.color="var(--green)";$("#er").textContent="Reset link sent. Check your email."}catch(x){$("#er").textContent=authErr(x)}},
+  out(){signOut(auth);toast("Logged out.")},
+  sell(){
+    if(!S.user){toast("Log in to sell an item.");return A.auth("login")}
+    modal(`<h3>Sell an item</h3>
+    <label>What are you selling?</label><input id="st" maxlength="80">
+    <label>Price (KSh)</label><input id="sp" type="number" min="1" inputmode="numeric">
+    <label>Old price (optional, shows a discount badge)</label><input id="so" type="number" min="1" inputmode="numeric"><label>Category</label><select id="sc">${CATS.slice(1).map(c=>`<option>${esc(c)}</option>`).join("")}</select>
+    <label>Where is the item? (town, area)</label><input id="sl" placeholder="e.g. Shamakhokho, Vihiga">
+    <label>Description</label><textarea id="sd" rows="3"></textarea>
+    <label>Your phone number</label><input id="sn" type="tel" value="${esc(S.prof?.phone||"")}">
+    <label>Photo of the item</label><input id="si" type="file" accept="image/*">
+    <label>Proof of ownership (receipt, ID, or photo of you with item)</label><input id="sr" type="file" accept="image/*">
+    <p class="note">Only Winview can see your proof and phone number. Your listing goes live after approval.</p>
+    <div class="err" id="er"></div>
+    <button class="btn" style="width:100%" id="sb" onclick="A.post()">Submit for approval</button>`);
+  },
+  async post(){
+    const g=i=>$(i).value.trim(),er=$("#er"),b=$("#sb");
+    const t=g("#st"),pr=Number(g("#sp")),l=g("#sl"),d=g("#sd"),ph=g("#sn"),f1=$("#si").files[0],f2=$("#sr").files[0];
+    if(!t||!pr||!l||!ph||!f1||!f2){er.textContent="Fill every field and add both photos.";return}
+    b.disabled=true;b.textContent="Uploading...";
+    try{
+      const [img,proof]=await Promise.all([shrink(f1),shrink(f2,900)]);
+      const ref=await addDoc(collection(db,"products"),{title:t,price:pr,category:g("#sc"),location:l,desc:d,old:Number(g("#so"))||0,img,sellerId:S.user.uid,sellerName:S.prof?.name||S.user.displayName||"Seller",status:"pending",createdAt:serverTimestamp()});
+      await setDoc(doc(db,"proofs",ref.id),{ownerId:S.user.uid,phone:ph,proof,title:t,createdAt:serverTimestamp()});
+      A.close();toast("Submitted. Winview will approve it soon.");A.go("mine");
+    }catch(x){er.textContent="Could not post: "+(x.code||x.message);b.disabled=false;b.textContent="Submit for approval"}
+  },
+  open(id){
+    const p=[...S.items,...S.mine].find(x=>x.id===id);if(!p)return;
+    modal(`<img class="big" src="${p.img}" alt="${esc(p.title)}"><div class="price">${money(p.price)}</div><h3>${esc(p.title)}</h3>
+    <p><span class="tag">${esc(p.category)}</span> <span class="tag">${esc(p.location)}</span></p><p style="margin:10px 0">${esc(p.desc)||"No description."}</p>
+    <p class="note">Sold by ${esc(p.sellerName)}. Winview connects you to the seller after your request.</p>
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn gold" style="flex:1" onclick="A.add('${p.id}')">Add to cart</button><button class="btn" style="flex:1" onclick="A.buy('${p.id}')">Buy now</button></div><p class="note"><a target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(p.title+" "+money(p.price)+" on Winview: "+location.href)}">Share on WhatsApp</a></p>`);
+  },
+  async buy(id){
+    if(!S.user){A.close();toast("Log in to buy.");return A.auth("login")}
+    const p=S.items.find(x=>x.id===id);if(!p)return;
+    if(p.sellerId===S.user.uid){toast("This is your own listing.");return}
+    if(!S.prof?.phone){toast("Add a phone number to your account first.");return}
+    try{
+      await addDoc(collection(db,"requests"),{productId:p.id,title:p.title,price:p.price,buyerId:S.user.uid,buyerName:S.prof.name,buyerPhone:S.prof.phone,sellerId:p.sellerId,sellerName:p.sellerName,status:"new",createdAt:serverTimestamp()});
+      A.close();toast("Request sent. Winview will contact you.");
+    }catch(x){toast("Could not send: "+(x.code||x.message))}
+  },
+  fav(id){const i=S.wish.indexOf(id);i<0?S.wish.push(id):S.wish.splice(i,1);localStorage.setItem("wv_wish",JSON.stringify(S.wish));nav();S.view==="saved"?drawSaved():drawShop()},
+  sort(v){S.sort=v;drawShop()},
+  saveCart(){try{localStorage.setItem("wv_cart",JSON.stringify(S.cart))}catch{toast("Cart is full. Remove an item.")}cartBadge()},
+  add(id){const p=S.items.find(x=>x.id===id);if(!p)return;if(S.user&&p.sellerId===S.user.uid){toast("This is your own listing.");return}const c=S.cart.find(x=>x.id===id);c?c.qty++:S.cart.push({id,title:p.title,price:p.price,img:p.img,sellerId:p.sellerId,sellerName:p.sellerName,qty:1});A.saveCart();toast("Added to cart 🛒")},
+  qty(id,d){const c=S.cart.find(x=>x.id===id);c.qty+=d;if(c.qty<1)S.cart=S.cart.filter(x=>x.id!==id);A.saveCart();A.cart()},
+  cart(){const t=S.cart.reduce((a,c)=>a+c.price*c.qty,0);modal(`<h3>🛒 Your cart</h3>${S.cart.length?S.cart.map(c=>`<div class="row" style="padding:8px"><img src="${c.img}" style="width:64px;height:64px" alt=""><div class="info"><b>${esc(c.title)}</b><br>${money(c.price)}<div class="qty"><button aria-label="Less" onclick="A.qty('${c.id}',-1)">−</button>${c.qty}<button aria-label="More" onclick="A.qty('${c.id}',1)">+</button></div></div></div>`).join("")+`<p class="price" style="margin:8px 0">Total ${money(t)}</p><p class="note">Pay on delivery. Winview confirms each item with the seller and then contacts you.</p><button class="btn" style="width:100%;margin-top:10px" id="cb" onclick="A.checkout()">Place order</button>`:`<div class="empty">Your cart is empty.<br><button class="btn" onclick="A.close()">Keep shopping</button></div>`}`)},
+  async checkout(){
+    if(!S.user){A.close();toast("Log in to place your order.");return A.auth("login")}
+    if(!S.prof?.phone){toast("Your account has no phone number.");return}
+    const b=$("#cb");b.disabled=true;b.textContent="Placing order...";
+    try{
+      for(const c of S.cart)await addDoc(collection(db,"requests"),{productId:c.id,title:c.title+(c.qty>1?" x"+c.qty:""),price:c.price*c.qty,buyerId:S.user.uid,buyerName:S.prof.name,buyerPhone:S.prof.phone,sellerId:c.sellerId,sellerName:c.sellerName,status:"new",createdAt:serverTimestamp()});
+      S.cart=[];A.saveCart();A.close();toast("Order placed. Winview will contact you.");A.go("mine");
+    }catch(x){b.disabled=false;b.textContent="Place order";toast("Could not place order: "+(x.code||x.message))}
+  },
+  async sold(id){await updateDoc(doc(db,"products",id),{status:"sold"});toast("Marked as sold.");A.go("mine")},
+  async del(id){if(!confirm("Delete this listing?"))return;try{await deleteDoc(doc(db,"proofs",id))}catch{}await deleteDoc(doc(db,"products",id));toast("Deleted.");A.go("mine")},
+  async approve(id){await updateDoc(doc(db,"products",id),{status:"approved"});toast("Approved and live.");A.go("admin")},
+  async reject(id){if(!confirm("Reject and remove this listing?"))return;await deleteDoc(doc(db,"products",id));await deleteDoc(doc(db,"proofs",id));toast("Rejected.");A.go("admin")},
+  async done(id){await updateDoc(doc(db,"requests",id),{status:"connected"});A.go("admin")}
+};
+
+window.__ok=1;
+onAuthStateChanged(auth,async u=>{
+  S.user=u;S.prof=null;
+  if(u){try{const d=await getDoc(doc(db,"users",u.uid));S.prof=d.exists()?d.data():null}catch{}
+    if(!S.prof)S.prof={name:u.displayName||"",phone:"",email:u.email}}
+  if(!u&&S.view!=="shop")S.view="shop";
+  nav();A.go(S.view);
+});
+</script>
+</body>
+</html>
